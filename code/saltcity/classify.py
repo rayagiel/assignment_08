@@ -53,13 +53,25 @@ def classify_visits(visits: pd.DataFrame) -> pd.DataFrame:
     result = visits.copy()
     weekday = result["weekday"]
     hour = result["hour"]
+    has_work = result["has_work"]
+    d_home = result["d_home"]
+    d_work = result["d_work"]
+    detour = result["detour"]
+    weekend = result["weekend"]
+    no_work = result["no_work"]
+    print(d_home.describe())
+    print(d_work.describe())
+    print(detour.describe())
     result["reason"] = np.select(
         [
-            weekday & (hour < WORK_STARTS_BY),
-            weekday & (hour < WORK_ENDS_BY),
-            weekday & (hour < EVENING_ENDS_BY),
+            (d_home > 11) & (d_work > 1.5),
+            weekday & has_work & (hour < WORK_STARTS_BY),
+            (d_home < d_work) | weekend | no_work,
+            weekday & has_work & (WORK_STARTS_BY < hour) & (hour < WORK_ENDS_BY),
+            weekday & has_work & (hour < EVENING_ENDS_BY)
         ],
-        [ON_THE_WAY_TO_WORK, DURING_WORK, ON_THE_WAY_HOME],
-        default=NEAR_HOME,
+        [OTHER, ON_THE_WAY_TO_WORK, NEAR_HOME, DURING_WORK, ON_THE_WAY_HOME],
+        default=OTHER,
     )
     return result
+

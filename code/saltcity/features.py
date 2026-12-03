@@ -46,8 +46,11 @@ def add_features(orders: pd.DataFrame, customers: pd.DataFrame,
 
     visits["hour"] = visits["timestamp"].dt.hour + visits["timestamp"].dt.minute / 60
     visits["weekday"] = visits["timestamp"].dt.dayofweek < 5
+    visits["weekend"] = visits["timestamp"].dt.dayofweek >= 5
+    visits["month"] = visits["timestamp"].dt.month
+    visits["summer"] = (visits["month"] > 5) & (visits["month"] < 9)
     visits["has_work"] = visits["work_lat"].notna()
-
+    visits["no_work"] = visits["work_lat"].isna()
     visits["d_home"] = haversine_km(visits["home_lat"], visits["home_lon"],
                                     visits["shop_lat"], visits["shop_lon"])
     visits["d_work"] = haversine_km(visits["work_lat"], visits["work_lon"],
