@@ -64,7 +64,7 @@ def classify_visits(visits: pd.DataFrame) -> pd.DataFrame:
         [
             (d_home > 11) & (d_work > 1.5),
             weekday & has_work & (hour < WORK_STARTS_BY),
-            (d_home < d_work) | (weekend | no_work) & (d_home < 1.5),
+            (d_home < d_work) | (weekend | no_work) & (d_home < 1.7),
             weekday & has_work & (WORK_STARTS_BY < hour) & (hour < WORK_ENDS_BY),
             weekday & has_work & (hour < EVENING_ENDS_BY)
         ],
