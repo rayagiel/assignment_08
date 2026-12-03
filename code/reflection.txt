@@ -14,3 +14,8 @@ For struggles, I had a hard time writing classify_visits. I was very confused by
 Once I understood that the first line is the first rule and takes precendence, I made the OTHER rule the first rule. 
 The OTHER was not ever being used as a label because it was last and all of the visits were classified into another, earlier reason. 
 Putting OTHER first helped me fix this problem, so some of the visits were classified as OTHER. 
+
+For continued practice, I am going to practice making data visualizations so I can get more comfortable with them. I am also going to make sure I 
+understand the inputs for the functions I am using. While writing the dashboard code, I called several functions using the wrong 
+parameters or inputs. For example, I called site_scores using the wrong dataframe, so the function could not properly run.
+I realized I could have easily avoided those mistakes if I better understood the inputs of the function I was calling before I started calling it. 

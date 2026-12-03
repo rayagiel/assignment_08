@@ -94,7 +94,7 @@ def zip_centers(zips: gpd.GeoDataFrame) -> pd.DataFrame:
     - `.to_crs(LATLON_CRS)` — back to latitude/longitude;
     - build the DataFrame from `zips["zip"]`, the points' `.y` (lat) and `.x` (lon).
     """
-    # TODO: your code here
+
     centered_meters = zips.to_crs(METERS_CRS).centroid
     centered_coordinates = centered_meters.to_crs(LATLON_CRS)
     copied = zips.copy()
