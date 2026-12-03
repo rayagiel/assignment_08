@@ -40,8 +40,13 @@ def busy_table(orders: pd.DataFrame, shop: str | None = None) -> pd.DataFrame:
     - `.reindex(index=DAY_NAMES, columns=OPEN_HOURS, fill_value=0)` puts every
       day and hour in order, even ones with no orders.
     """
-    # TODO: your code here
-    pass
+    orders = orders.copy()
+    filtered_orders = orders if shop is None else orders[orders["shop"] == shop]
+    filtered_orders["day"] = filtered_orders["timestamp"].dt.dayofweek.map(dict(enumerate(DAY_NAMES)))
+    filtered_orders["hour"] = filtered_orders["timestamp"].dt.hour
+    pivoted = pd.pivot_table(data=filtered_orders, index="day", columns="hour",
+                             values="order_id", aggfunc="count", fill_value=0)
+    return pivoted.reindex(index=DAY_NAMES, columns=OPEN_HOURS, fill_value=0)
 
 
 def reason_table(visits: pd.DataFrame, shop: str | None = None) -> pd.DataFrame:
@@ -52,8 +57,12 @@ def reason_table(visits: pd.DataFrame, shop: str | None = None) -> pd.DataFrame:
     Built like busy_table, with `reason` instead of the day and `hour` truncated
     to a whole number (`.astype(int)`).
     """
-    # TODO: your code here
-    pass
+    visits = visits.copy()
+    filtered_visits = visits if shop is None else visits[visits["shop"] == shop]
+    filtered_visits["hour"] = filtered_visits["timestamp"].dt.hour.astype(int)
+    pivoted = pd.pivot_table(data=filtered_visits, index="reason", columns="hour",
+                             values="order_id", aggfunc="count", fill_value=0)
+    return pivoted.reindex(index=REASONS, columns=OPEN_HOURS, fill_value=0)
 
 
 def monthly_sales(orders: pd.DataFrame, by: str = "shop") -> pd.DataFrame:
@@ -70,8 +79,11 @@ def monthly_sales(orders: pd.DataFrame, by: str = "shop") -> pd.DataFrame:
     - `groupby(["month", by])` and `.agg(sales=("total", "sum"),
       orders=("order_id", "count"))`, then `reset_index()`.
     """
-    # TODO: your code here
-    pass
+    filtered_orders = orders.copy()
+    filtered_orders["month"] = filtered_orders["timestamp"].dt.strftime("%Y-%m")
+    grouped = filtered_orders.groupby(["month", by]).agg(sales=("total", "sum"),
+                                                         orders=("order_id", "count"))
+    return grouped.reset_index()
 
 
 def members_by_zip(customers: pd.DataFrame) -> pd.DataFrame:
@@ -80,8 +92,10 @@ def members_by_zip(customers: pd.DataFrame) -> pd.DataFrame:
     `customers` comes from add_zips (it has `home_zip`). Members whose home is in
     no ZIP are left out.
     """
-    # TODO: your code here
-    pass
+    filtered_customers = customers[customers["home_zip"].notnull()]
+    grouped = filtered_customers.groupby("home_zip").agg(members=("customer_id", "count")).reset_index()
+    grouped = grouped.rename(columns={"home_zip": "zip"})
+    return grouped.sort_values("members", ascending=False).reset_index(drop=True)
 
 
 def add_anchor_zip(visits: pd.DataFrame) -> pd.DataFrame:
@@ -96,8 +110,19 @@ def add_anchor_zip(visits: pd.DataFrame) -> pd.DataFrame:
     line. A new DataFrame; `visits` is not changed.
     """
     # TODO: your code here
-    pass
-
+    result = visits.copy()
+    work_zip = result["work_zip"]
+    home_zip = result["home_zip"]
+    reason = result["reason"]
+    result["anchor_zip"] = np.select(
+      [
+          reason.isin(WORKDAY_REASONS),
+          reason == NEAR_HOME
+      ],
+        [work_zip, home_zip],
+        default=None
+    )
+    return result
 
 def demand_by_zip(visits: pd.DataFrame) -> pd.DataFrame:
     """How many visits each ZIP *anchors* — where members are when they buy:
@@ -107,7 +132,12 @@ def demand_by_zip(visits: pd.DataFrame) -> pd.DataFrame:
     `home_zip`.
     """
     # TODO: your code here
-    pass
+    visits_cleaned = add_anchor_zip(visits)
+    visits_cleaned = visits_cleaned[visits_cleaned["anchor_zip"].notnull()]
+    grouped = visits_cleaned.groupby("anchor_zip").agg(visits=("customer_id", "count")).reset_index()
+    grouped = grouped.rename(columns={"anchor_zip": "zip"})
+    return grouped.sort_values("visits", ascending=False).reset_index(drop=True)
+
 
 
 def site_scores(demand: pd.DataFrame, zips: gpd.GeoDataFrame,
