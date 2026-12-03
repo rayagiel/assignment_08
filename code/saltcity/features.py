@@ -45,8 +45,8 @@ def add_features(orders: pd.DataFrame, customers: pd.DataFrame,
     visits = visits.merge(shop_points, on="shop", how="left")
 
     visits["hour"] = visits["timestamp"].dt.hour + visits["timestamp"].dt.minute / 60
-    visits["weekday"] = visits["timestamp"].dt.dayofweek < 5
-    visits["weekend"] = visits["timestamp"].dt.dayofweek >= 5
+    visits["weekday"] = visits["timestamp"].dt.day_of_week < 5
+    visits["weekend"] = visits["timestamp"].dt.day_of_week >= 5
     visits["month"] = visits["timestamp"].dt.month
     visits["summer"] = (visits["month"] > 5) & (visits["month"] < 9)
     visits["has_work"] = visits["work_lat"].notna()
