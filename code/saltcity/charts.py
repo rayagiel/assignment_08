@@ -31,7 +31,7 @@ def make_heatmap(table: pd.DataFrame, title: str) -> Figure:
     - `sns.heatmap(table, ax=ax, cmap="YlOrBr", linewidths=0.5)`
     - Title it, label the x axis "Hour of the day", blank the y label, return `fig`.
     """
-  
+
     fig, ax = plt.subplots(figsize=(11, 3.6))
     sns.heatmap(table, ax=ax, cmap="YlOrBr", linewidths=0.5)
     ax.set_title(title)
@@ -52,7 +52,8 @@ def make_violin(frame: pd.DataFrame, by: str = "shop") -> Figure:
     "Order total ($)", return the Figure.
     """
     fig, ax = plt.subplots(figsize=(11, 3.6))
-    sns.violinplot(data=frame, x=by, y="total", order=REASONS if by == "reason" else sorted(frame[by].unique()), ax=ax, cut=0)
+    sns.violinplot(data=frame, x=by, y="total",
+    order=REASONS if by == "reason" else sorted(frame[by].unique()), ax=ax, cut=0)
     ax.set_title(f"What an order comes to, by {by}")
     ax.set_ylabel("Order total ($)")
     return fig
@@ -72,7 +73,7 @@ def make_trend(monthly: pd.DataFrame, by: str = "shop",
     """
     fig = px.line(monthly, x="month", y=value, color=by, markers=True)
     if by == "reason":
-        fig = px.line(monthly, x="month", y=value, color=by, 
+        fig = px.line(monthly, x="month", y=value, color=by,
                       color_discrete_map=REASON_COLORS,
                     markers=True, title=f"Monthly {value} by {by}")
     return fig
@@ -134,11 +135,11 @@ def make_choropleth(zips: gpd.GeoDataFrame, table: pd.DataFrame, column: str,
       text=shops["shop"], mode="markers", marker={"size": 11, "color": ...},
       name="shops")` — green for ours, red for rivals.
     """
-    # TODO: your code here
     values = zips[['zip']].merge(table[['zip', column]], how='left', on='zip').fillna(0)
     fig = px.choropleth_map(values, geojson=zips.__geo_interface__, locations='zip',
                             featureidkey="properties.zip", color=column,
-                            color_continuous_scale="Oranges",map_style="open-street-map",
+                            color_continuous_scale="Oranges",
+                            map_style="open-street-map",
                             center={"lat": 43.06, "lon": -76.14},
                             zoom=9.5, opacity=0.75, title=title)
     lat = shops['lat']

@@ -56,7 +56,6 @@ def classify_visits(visits: pd.DataFrame) -> pd.DataFrame:
     has_work = result["has_work"]
     d_home = result["d_home"]
     d_work = result["d_work"]
-    detour = result["detour"]
     weekend = result["weekend"]
     no_work = result["no_work"]
 
@@ -72,4 +71,3 @@ def classify_visits(visits: pd.DataFrame) -> pd.DataFrame:
         default=OTHER,
     )
     return result
-

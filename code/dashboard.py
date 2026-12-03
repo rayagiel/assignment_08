@@ -75,9 +75,41 @@ if busy.open:
 #       with st.pyplot (and close).
 if why.open:
     with why:
-        # TODO: steps 4a-4d
         st.info("Why they come: your tab goes here.")
-
+        # 4a
+        choice = st.selectbox("Shop", ["ALL Shops"] + our_shops, key="why_shop")
+        shop = None if choice == "All shops" else choice
+        shown = visits if shop is None else visits[visits["shop"] == shop]
+        # 4b
+        col1, col2, col3, col4, col5 = st.columns(5)
+        with col1:
+            st.metric(label=REASONS[0], value=shown["reason"].value_counts()
+                      .reindex(REASONS, fill_value=0)[REASONS[0]])
+        with col2:
+            st.metric(label=REASONS[1], value=shown["reason"].value_counts()
+                      .reindex(REASONS, fill_value=0)[REASONS[1]])
+        with col3:
+            st.metric(label=REASONS[2], value=shown["reason"].value_counts()
+                      .reindex(REASONS, fill_value=0)[REASONS[2]])
+        with col4:
+            st.metric(label=REASONS[3], value=shown["reason"].value_counts()
+                      .reindex(REASONS, fill_value=0)[REASONS[3]])
+        with col5:
+            st.metric(label=REASONS[4], value=shown["reason"].value_counts()
+                      .reindex(REASONS, fill_value=0)[REASONS[4]])
+        # 4c
+        fig = make_heatmap(reason_table(visits, shop), f"Reason Table for {choice}")
+        st.pyplot(fig)
+        close(fig)
+        # 4d
+        col5, col6 = st.columns(2)
+        with col5:
+            st.plotly_chart(make_trend(monthly_sales(shown, "reason"), "reason",
+            "orders"))
+        with col6:
+            st.plotly_chart(make_violin(shown, "reason"))
+            st.pyplot(fig)
+            close(fig)
 # 5. WHERE WE ARE  (provided)
 if where.open:
     with where:
@@ -96,5 +128,31 @@ if where.open:
 #    d. st.dataframe of the top 10 scores (hide_index=True).
 if next_shop.open:
     with next_shop:
-        # TODO: steps 6a-6d
         st.info("Where to open next: your tab goes here.")
+        # 6a
+        members = members_by_zip(customers)
+        demand = demand_by_zip(visits)
+        col7, col8 = st.columns(2)
+        with col7:
+            st.plotly_chart(make_choropleth(zips, members, "members",
+            "Where Members Live", shops), use_container_width=True,
+            key="members")
+        with col8:
+            st.plotly_chart(make_choropleth(zips, demand, "visits",
+                                            "Where Members Are When They Buy", shops),
+                                            use_container_width=True,
+                                            key="demand")
+        # 6b
+        scores = site_scores(demand, zips, shops)
+        st.plotly_chart(make_choropleth(zips, scores, "visits",
+                                        "Where to Open Next", shops),
+                                        use_container_width=True,
+                                        key="scores")
+        # 6c
+        winner = scores.iloc[0]
+        st.success(
+            f"Best ZIP to open next: {winner['zip']} with {winner['visits']} visits "
+            f"and {winner['ours_km']} km to the nearest Salt City shop"
+        )
+        # 6d
+        st.dataframe(scores.head(10), hide_index=True)
